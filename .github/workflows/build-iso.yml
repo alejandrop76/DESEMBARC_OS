@@ -1,0 +1,45 @@
+name: Build DESEMBARC OS ISO
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-multilib binutils grub-pc-bin grub-common xorriso
+
+      - name: Compile kernel
+        run: |
+          mkdir -p build iso/boot/grub
+          gcc -m32 -std=gnu11 -ffreestanding -fno-pie -fno-stack-protector \
+            -fno-asynchronous-unwind-tables -O2 -Wall -Wextra \
+            -c kernel/kernel.c -o build/kernel.o
+          gcc -m32 -ffreestanding -fno-pie -c boot/boot.S -o build/boot.o
+          ld -m elf_i386 -T kernel/linker.ld -nostdlib \
+            build/boot.o build/kernel.o -o build/kernel.elf
+          grub-file --is-x86-multiboot2 build/kernel.elf
+
+      - name: Assemble bootable ISO
+        run: |
+          cp build/kernel.elf iso/boot/kernel.elf
+          grub-mkrescue -o build/DESEMBARC_OS.iso iso
+
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: DESEMBARC_OS-ISO
+          path: build/DESEMBARC_OS.iso
+          if-no-files-found: error
+          retention-days: 30
