@@ -137,7 +137,7 @@ static void draw_dashboard(void) {
     text(left+cardw+40,top+24,"SENSOR ARRAY",CYAN,1);
     int cx=left+cardw+16+cardw/2, cy=top+125;
     circle(cx,cy,70,0x1B4963); circle(cx,cy,48,BLUE); circle(cx,cy,25,CYAN);
-    hline(cx-82,cy,164,0x1B4963); vline(cx,cy-82,164);
+    hline(cx-82,cy,164,0x1B4963); vline(cx,cy-82,164,0x1B4963);
     rect(cx-3,cy-3,6,6,GREEN);
     text(left+cardw+40,top+184,"SCANNING",GREEN,1);
 
