@@ -28,6 +28,35 @@ curl -fsSL https://claude.ai/install.sh -o "$APP_DIR/install-claude.sh"
 bash "$APP_DIR/install-claude.sh"
 rm -f "$APP_DIR/install-claude.sh"
 
+if [ -t 0 ]; then
+  printf '\\n'
+  read -r -p "¿Instalar también Claude Desktop beta (requiere sudo y descarga adicional)? [s/N] " install_claude_desktop
+  case "$install_claude_desktop" in
+    s|S|si|SI|sí|Sí)
+      if ! have sudo; then
+        say "No hay sudo disponible; se mantiene Claude Code CLI."
+      else
+        say "Preparando el repositorio oficial de Claude Desktop..."
+        sudo apt-get update
+        sudo apt-get install -y curl gnupg
+        sudo install -d -m 0755 /usr/share/keyrings
+        sudo curl -fsSLo /usr/share/keyrings/claude-desktop-archive-keyring.asc https://downloads.claude.ai/claude-desktop/key.asc
+        fingerprint="$(gpg --show-keys --with-colons /usr/share/keyrings/claude-desktop-archive-keyring.asc | awk -F: '$1=="fpr" {print $10; exit}')"
+        if [ "$fingerprint" != "31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE" ]; then
+          say "La huella de la clave no coincide. Se cancela la instalación de Claude Desktop."
+          exit 1
+        fi
+        echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/claude-desktop-archive-keyring.asc] https://downloads.claude.ai/claude-desktop/apt/stable stable main" | sudo tee /etc/apt/sources.list.d/claude-desktop.list >/dev/null
+        sudo apt-get update
+        sudo apt-get install -y claude-desktop
+      fi
+      ;;
+    *)
+      say "Se omite Claude Desktop; Claude Code CLI sí queda instalado."
+      ;;
+  esac
+fi
+
 say "Instalando Codex CLI en el espacio npm del usuario..."
 npm config set prefix "$NPM_PREFIX"
 npm install --global @openai/codex@latest
