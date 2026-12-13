@@ -21,8 +21,6 @@ static volatile uint32_t *fb;
 static uint32_t fb_pitch, fb_width, fb_height;
 
 static const uint32_t BG      = 0x070D18;
-static const uint32_t PANEL   = 0x0D1928;
-static const uint32_t PANEL2  = 0x102338;
 static const uint32_t CYAN    = 0x31DFFF;
 static const uint32_t BLUE    = 0x287BFF;
 static const uint32_t WHITE   = 0xDDF7FF;
@@ -84,14 +82,6 @@ static void circle(int cx,int cy,int r,uint32_t color) {
         pixel(cx-x,cy-y,color); pixel(cx-y,cy-x,color); pixel(cx+y,cy-x,color); pixel(cx+x,cy-y,color);
         y++; if(err<0) err+=2*y+1; else { x--; err+=2*(y-x)+1; }
     }
-}
-static void panel(int x,int y,int w,int h) {
-    rect(x,y,w,h,PANEL); hline(x,y,w,PANEL2); vline(x,y,h,PANEL2);
-    hline(x,y+h-1,w,PANEL2); vline(x+w-1,y,h,PANEL2);
-    rect(x,y,3,22,CYAN);
-}
-static void bar(int x,int y,int w,int value,uint32_t color) {
-    rect(x,y,w,5,PANEL2); rect(x,y,w*value/100,5,color);
 }
 
 static void gradient(int x,int y,int w,int h,uint32_t top,uint32_t bottom) {
