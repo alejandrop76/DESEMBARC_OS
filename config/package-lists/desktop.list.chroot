@@ -40,7 +40,6 @@ fonts-liberation
 # Runtime para preparar aplicaciones Electron de DESEMBARC GAMES
 nodejs
 npm
-electron
 libgtk-3-0
 libnss3
 libasound2
