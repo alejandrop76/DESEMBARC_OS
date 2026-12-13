@@ -33,7 +33,10 @@ jobs:
       - name: Configure DESEMBARC OS
         run: |
           chmod +x config/auto/config
-          lb config
+          ./config/auto/config
+          echo "=== Live-build distribution ==="
+          grep -R -n "LB_DISTRIBUTION=\"bookworm\"" config
+          test -f config/bootstrap && grep -q "bookworm" config/bootstrap
 
       - name: Build bootable desktop system
         run: |
