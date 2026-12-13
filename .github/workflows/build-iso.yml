@@ -2,7 +2,7 @@ name: Build DESEMBARC OS 2.0 Workstation ISO
 
 on:
   push:
-    branches: [main]
+    branches: [main, release/2.0-workstation]
   workflow_dispatch:
 
 permissions:
@@ -49,14 +49,14 @@ jobs:
           test -n "$ISO"
           mkdir -p build
           cp "$ISO" build/DESEMBARC_OS-2.0-amd64.iso
-          test -s build/DESEMBARC_OS-1.0-amd64.iso
-          file build/DESEMBARC_OS-1.0-amd64.iso
-          xorriso -indev build/DESEMBARC_OS-1.0-amd64.iso -report_el_torito as_mkisofs
+          test -s build/DESEMBARC_OS-2.0-amd64.iso
+          file build/DESEMBARC_OS-2.0-amd64.iso
+          xorriso -indev build/DESEMBARC_OS-2.0-amd64.iso -report_el_torito as_mkisofs
 
       - name: Upload DESEMBARC OS desktop ISO
         uses: actions/upload-artifact@v4
         with:
           name: DESEMBARC_OS-2.0-amd64-ISO
-          path: build/DESEMBARC_OS-1.0-amd64.iso
+          path: build/DESEMBARC_OS-2.0-amd64.iso
           if-no-files-found: error
           retention-days: 30
