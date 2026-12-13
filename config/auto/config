@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 lb config noauto \
+  --ignore-system-defaults \
   --mode debian \
   --distribution bookworm \
   --architectures amd64 \
