@@ -36,3 +36,20 @@ htop
 neofetch
 fonts-dejavu
 fonts-liberation
+
+# Runtime para preparar aplicaciones Electron de DESEMBARC GAMES
+nodejs
+npm
+electron
+libgtk-3-0
+libnss3
+libasound2
+libxss1
+libxtst6
+libatk1.0-0
+libatk-bridge2.0-0
+libdrm2
+libgbm1
+libxkbcommon0
+libnotify4
+libsecret-1-0
