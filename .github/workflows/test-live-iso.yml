@@ -1,0 +1,100 @@
+name: Test DESEMBARC OS Live ISO in QEMU
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "GitHub Actions run ID containing the ISO artifact (Build #48: 49053978380)"
+        required: true
+        default: "49053978380"
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  qemu-live-smoke-test:
+    name: Boot Live ISO in QEMU
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download ISO artifact from selected build
+        uses: actions/download-artifact@v4
+        with:
+          name: DESEMBARC_OS-2.0-amd64-ISO
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ./iso-artifact
+
+      - name: Install QEMU and screenshot tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-utils tesseract-ocr
+
+      - name: Locate ISO and boot virtual machine
+        id: boot
+        run: |
+          set -euxo pipefail
+          ISO="$(find ./iso-artifact -type f -name '*.iso' -print -quit)"
+          test -n "$ISO"
+          echo "ISO=$ISO" >> "$GITHUB_ENV"
+          qemu-system-x86_64 \
+            -machine accel=tcg \
+            -cpu max \
+            -m 4096 \
+            -smp 2 \
+            -cdrom "$ISO" \
+            -boot d \
+            -vga std \
+            -display vnc=127.0.0.1:1 \
+            -qmp unix:/tmp/desembarc-qmp.sock,server=on,wait=off \
+            -no-reboot \
+            -no-shutdown \
+            > /tmp/desembarc-qemu.log 2>&1 &
+          echo $! > /tmp/desembarc-qemu.pid
+          echo "QEMU started; allowing the Live system time to boot."
+          python3 - <<'PY'
+          import json, os, socket, time
+          path = "/tmp/desembarc-qmp.sock"
+          deadline = time.time() + 60
+          while not os.path.exists(path) and time.time() < deadline:
+              time.sleep(1)
+          if not os.path.exists(path):
+              raise SystemExit("QEMU monitor did not become available")
+          s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+          s.connect(path)
+          f = s.makefile("rwb", buffering=0)
+          greeting = json.loads(f.readline())
+          f.write(b'{"execute":"qmp_capabilities"}\r\n')
+          f.readline()
+          print("QEMU monitor ready:", greeting.get("QMP", {}).get("version", {}))
+          print("Waiting 180 seconds for the Live desktop to start...")
+          time.sleep(180)
+          f.write(b'{"execute":"screendump","arguments":{"filename":"/tmp/desembarc-live-screen.ppm"}}\r\n')
+          response = json.loads(f.readline())
+          if "error" in response:
+              raise SystemExit("Could not capture VM screen: " + str(response["error"]))
+          s.close()
+          PY
+          test -s /tmp/desembarc-live-screen.ppm
+          if ! kill -0 "$(cat /tmp/desembarc-qemu.pid)"; then
+            echo "QEMU exited before the screenshot was captured."
+            cat /tmp/desembarc-qemu.log
+            exit 1
+          fi
+          mkdir -p test-results
+          cp /tmp/desembarc-live-screen.ppm test-results/live-desktop.ppm
+          cp /tmp/desembarc-qemu.log test-results/qemu.log
+          tesseract test-results/live-desktop.ppm stdout 2>/dev/null | tee test-results/screen-ocr.txt || true
+          echo "QEMU remained running for the boot window and a screenshot was captured."
+          kill "$(cat /tmp/desembarc-qemu.pid)" || true
+
+      - name: Upload QEMU screenshot and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DESEMBARC-OS-QEMU-test-results
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 14
