@@ -103,7 +103,7 @@ jobs:
           Type=Application
           Name=Configurar ChatGPT, Claude Code y Codex
           Comment=Instala accesos de IA en el usuario actual
-          Exec=xfce4-terminal --hold --command=bash /opt/desembarc/ai-tools/install-ai-tools.sh
+          Exec=xfce4-terminal --hold --command="bash /opt/desembarc/ai-tools/install-ai-tools.sh"
           Icon=utilities-terminal
           Terminal=false
           Categories=Development;Utility;
