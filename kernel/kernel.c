@@ -124,103 +124,150 @@ static void mini_chart(int x,int y,int w,int h,uint32_t color,int seed) {
         prev=next;
     }
 }
-static void draw_dashboard(void) {
+static void draw_dashboard(int page, const char *line, const char *output) {
     int w=(int)fb_width, h=(int)fb_height;
     rect(0,0,w,h,0x070D16);
     gradient(0,0,w,190,0x10243A,0x070D16);
     for(int gx=0;gx<w;gx+=40) vline(gx,0,h,0x0A1521);
     for(int gy=0;gy<h;gy+=40) hline(0,gy,w,0x0A1521);
 
-    /* Top command bar */
-    rect(0,0,w,62,0x091522);
-    hline(0,61,w,0x24445A);
-    rect(24,16,30,30,0x123A50);
-    circle(39,31,10,CYAN); dot(39,31,3,WHITE);
+    rect(0,0,w,62,0x091522); hline(0,61,w,0x24445A);
+    rect(24,16,30,30,0x123A50); circle(39,31,10,CYAN); dot(39,31,3,WHITE);
     text(68,18,"DESEMBARC",WHITE,2);
-    text(68,42,"OS  /  PERSONAL COMPUTING",MUTED,1);
-    text(w-292,25,"SYSTEM ONLINE",GREEN,1);
-    dot(w-310,30,4,GREEN);
-    vline(w-180,15,32,0x294052);
-    text(w-160,25,"BUILD 0.3",CYAN,1);
+    text(68,42,"OS  /  INDEPENDENT DESKTOP PREVIEW",MUTED,1);
+    dot(w-245,30,4,GREEN); text(w-232,25,"KERNEL ONLINE",GREEN,1);
+    vline(w-130,15,32,0x294052); text(w-112,25,"0.4",CYAN,1);
 
-    /* Navigation rail */
-    rect(0,62,196,h-62,0x091522);
-    vline(195,62,h-62,0x20384C);
+    rect(0,62,196,h-62,0x091522); vline(195,62,h-62,0x20384C);
     text(24,91,"WORKSPACE",MUTED,1);
-    rect(12,116,170,38,0x123149);
-    rect(12,116,3,38,CYAN);
-    text(30,130,"OVERVIEW",WHITE,1);
-    text(30,184,"APPLICATIONS",MUTED,1);
-    text(30,226,"FILES",MUTED,1);
-    text(30,268,"DEVICES",MUTED,1);
-    text(30,310,"SETTINGS",MUTED,1);
+    const char *nav[5]={"OVERVIEW","APPLICATIONS","FILES","SETTINGS","TERMINAL"};
+    for(int i=0;i<5;i++) {
+        int ny=116+i*46;
+        if(page==i) { rect(12,ny,170,36,0x123149); rect(12,ny,3,36,CYAN); }
+        text(30,ny+12,nav[i],page==i?WHITE:MUTED,1);
+    }
     hline(22,366,150,0x20384C);
-    text(24,390,"SYSTEM",MUTED,1);
-    dot(29,425,4,GREEN); text(44,420,"KERNEL READY",GREEN,1);
-    dot(29,457,4,CYAN); text(44,452,"DISPLAY READY",CYAN,1);
+    text(24,390,"SESSION",MUTED,1);
+    dot(29,425,4,GREEN); text(44,420,"BOOTED",GREEN,1);
+    dot(29,457,4,CYAN); text(44,452,"FRAMEBUFFER",CYAN,1);
     rect(18,h-86,160,60,0x10263A);
     text(30,h-69,"DESEMBARC OS",WHITE,1);
-    text(30,h-48,"PREVIEW EDITION",MUTED,1);
+    text(30,h-48,"PREVIEW 0.4",MUTED,1);
 
-    /* Main workspace */
-    int x=220, content=w-244;
-    text(x,88,"GOOD DAY, OPERATOR",MUTED,1);
-    text(x,116,"YOUR SYSTEM AT A GLANCE",WHITE,2);
-    text(x,154,"A CLEANER, FASTER SPACE TO GET THINGS DONE.",MUTED,1);
-
-    int gap=14, card=(content-2*gap)/3, y=184;
-    outline_panel(x,y,card,112,CYAN);
-    text(x+18,y+18,"PROCESSOR",MUTED,1);
-    text(x+18,y+44,"23",WHITE,3);
-    text(x+62,y+56,"PERCENT",CYAN,1);
-    bar(x+18,y+84,card-36,23,CYAN);
-    mini_chart(x+card-92,y+24,70,42,CYAN,2);
-
-    outline_panel(x+card+gap,y,card,112,BLUE);
-    text(x+card+gap+18,y+18,"MEMORY",MUTED,1);
-    text(x+card+gap+18,y+44,"68",WHITE,3);
-    text(x+card+gap+62,y+56,"PERCENT",BLUE,1);
-    bar(x+card+gap+18,y+84,card-36,68,BLUE);
-    mini_chart(x+card+gap+card-92,y+24,70,42,BLUE,5);
-
-    outline_panel(x+2*(card+gap),y,card,112,GREEN);
-    text(x+2*(card+gap)+18,y+18,"SYSTEM HEALTH",MUTED,1);
-    text(x+2*(card+gap)+18,y+44,"GOOD",WHITE,2);
-    text(x+2*(card+gap)+18,y+78,"ALL CORE SERVICES READY",GREEN,1);
-    dot(x+card*3-18,y+34,8,GREEN);
-
-    /* Main feature panel */
-    int py=312, ph=254, leftw=(content*58)/100, rightx=x+leftw+gap, rightw=content-leftw-gap;
-    outline_panel(x,py,leftw,ph,CYAN);
-    text(x+22,py+20,"SYSTEM ACTIVITY",WHITE,1);
-    text(x+22,py+48,"LIVE PERFORMANCE",MUTED,1);
-    hline(x+22,py+78,leftw-44,0x20384C);
-    int chartx=x+26, charty=py+105, chartw=leftw-52, charth=112;
-    for(int i=0;i<4;i++) hline(chartx,charty+i*36,chartw,0x1B2F40);
-    mini_chart(chartx,charty+4,chartw,charth-8,CYAN,7);
-    text(x+22,py+218,"ACTIVITY DATA IS A PREVIEW",MUTED,1);
-
-    outline_panel(rightx,py,rightw,ph,BLUE);
-    text(rightx+20,py+20,"QUICK ACCESS",WHITE,1);
-    int tilew=(rightw-54)/2;
-    rect(rightx+18,py+58,tilew,70,0x10283A);
-    rect(rightx+18,py+58,3,70,CYAN);
-    text(rightx+32,py+76,"FILES",WHITE,1);
-    text(rightx+32,py+100,"COMING SOON",MUTED,1);
-    rect(rightx+30+tilew,py+58,tilew,70,0x10283A);
-    rect(rightx+30+tilew,py+58,3,70,BLUE);
-    text(rightx+44+tilew,py+76,"APPS",WHITE,1);
-    text(rightx+44+tilew,py+100,"COMING SOON",MUTED,1);
-    rect(rightx+18,py+140,rightw-36,82,0x10283A);
-    text(rightx+32,py+156,"THE NEXT GENERATION STARTS HERE",CYAN,1);
-    text(rightx+32,py+184,"INDEPENDENT. OPEN. YOURS.",WHITE,1);
-
-    /* Bottom status strip */
-    outline_panel(x,584,content,h-608,GREEN);
-    text(x+20,606,"READY FOR THE NEXT STEP",GREEN,1);
-    text(x+20,632,"CORE INITIALIZED  /  GRAPHICS ENABLED  /  SESSION ACTIVE",MUTED,1);
-    rect(w-174,h-55,142,24,0x123149);
-    text(w-160,h-47,"SYSTEM READY",GREEN,1);
+    int x=220, cw=w-244;
+    if(page==0) {
+        text(x,91,"WELCOME BACK",MUTED,1);
+        text(x,120,"YOUR DIGITAL WORKSPACE",WHITE,2);
+        text(x,158,"A NEW INDEPENDENT DESKTOP, BUILT FROM THE KERNEL UP.",MUTED,1);
+        int gap=14, card=(cw-2*gap)/3, y=198;
+        outline_panel(x,y,card,124,CYAN);
+        text(x+18,y+20,"DISPLAY MODE",MUTED,1);
+        text(x+18,y+54,"1024 X 768",WHITE,2);
+        text(x+18,y+92,"32-BIT FRAMEBUFFER",CYAN,1);
+        outline_panel(x+card+gap,y,card,124,BLUE);
+        text(x+card+gap+18,y+20,"BOOT PROTOCOL",MUTED,1);
+        text(x+card+gap+18,y+54,"MULTIBOOT2",WHITE,2);
+        text(x+card+gap+18,y+92,"GRUB HANDOFF",BLUE,1);
+        outline_panel(x+2*(card+gap),y,card,124,GREEN);
+        text(x+2*(card+gap)+18,y+20,"INPUT",MUTED,1);
+        text(x+2*(card+gap)+18,y+54,"PS/2 KEYBOARD",WHITE,2);
+        text(x+2*(card+gap)+18,y+92,"POLLING MODE",GREEN,1);
+        outline_panel(x,346,cw,230,CYAN);
+        text(x+24,372,"SYSTEM CONSOLE",WHITE,1);
+        text(x+24,406,"THE CORE IS RUNNING",GREEN,2);
+        text(x+24,448,"USE THE NUMBER KEYS 1 TO 5 TO EXPLORE THE DESKTOP.",MUTED,1);
+        text(x+24,476,"PRESS 5 TO OPEN THE BUILT-IN COMMAND CONSOLE.",MUTED,1);
+        text(x+24,526,"THIS IS AN EARLY OS PREVIEW - NOT A FINISHED DESKTOP.",AMBER,1);
+    } else if(page==1) {
+        text(x,91,"APPLICATION CENTER",MUTED,1);
+        text(x,120,"BUILT-IN TOOLS",WHITE,2);
+        text(x,158,"EARLY PREVIEW - THESE PANELS ARE PLACEHOLDERS, NOT LAUNCHABLE APPS.",MUTED,1);
+        const char *names[4]={"SYSTEM MONITOR","FILE BROWSER","DISPLAY TEST","COMMAND CONSOLE"};
+        const char *desc[4]={"HARDWARE METRICS - PLANNED","LOCAL STORAGE - PLANNED","FRAMEBUFFER OUTPUT ACTIVE","BASIC COMMANDS AVAILABLE"};
+        for(int i=0;i<4;i++) {
+            int tx=x+(i%2)*(cw/2), ty=204+(i/2)*164, tw=cw/2-12;
+            outline_panel(tx,ty,tw,140,i==0?CYAN:(i==1?BLUE:(i==2?GREEN:AMBER)));
+            text(tx+20,ty+24,names[i],WHITE,1);
+            text(tx+20,ty+68,desc[i],MUTED,1);
+            text(tx+20,ty+108,i==3?"PRESS 5 TO OPEN":"COMING SOON",CYAN,1);
+        }
+    } else if(page==2) {
+        text(x,91,"FILE SPACE",MUTED,1);
+        text(x,120,"STORAGE EXPLORER",WHITE,2);
+        text(x,158,"FILESYSTEM SUPPORT IS NOT IMPLEMENTED YET.",MUTED,1);
+        outline_panel(x,204,cw,350,BLUE);
+        text(x+24,232,"VIRTUAL DIRECTORY PREVIEW",WHITE,1);
+        hline(x+24,262,cw-48,0x20384C);
+        text(x+34,290,"/  ROOT",CYAN,1);
+        text(x+60,330,"BOOT/       BOOTLOADER ASSETS",MUTED,1);
+        text(x+60,370,"KERNEL/     KERNEL SOURCE",MUTED,1);
+        text(x+60,410,"ISO/        IMAGE CONFIGURATION",MUTED,1);
+        text(x+60,450,"BUILD/      GENERATED OUTPUT",MUTED,1);
+        text(x+24,514,"THIS IS A REPOSITORY MAP, NOT A MOUNTED DISK.",AMBER,1);
+    } else if(page==3) {
+        text(x,91,"CONTROL CENTER",MUTED,1);
+        text(x,120,"SYSTEM INFORMATION",WHITE,2);
+        text(x,158,"READ-ONLY HARDWARE AND BUILD DETAILS.",MUTED,1);
+        outline_panel(x,204,cw,350,GREEN);
+        text(x+24,236,"KERNEL",CYAN,1); text(x+280,236,"32-BIT FREESTANDING C",WHITE,1);
+        hline(x+24,266,cw-48,0x20384C);
+        text(x+24,292,"BOOT",CYAN,1); text(x+280,292,"GRUB / MULTIBOOT2",WHITE,1);
+        hline(x+24,322,cw-48,0x20384C);
+        text(x+24,348,"VIDEO",CYAN,1); text(x+280,348,"RGB FRAMEBUFFER",WHITE,1);
+        hline(x+24,378,cw-48,0x20384C);
+        text(x+24,404,"INPUT",CYAN,1); text(x+280,404,"PS/2 POLLED KEYBOARD",WHITE,1);
+        hline(x+24,434,cw-48,0x20384C);
+        text(x+24,460,"STORAGE",CYAN,1); text(x+280,460,"NOT IMPLEMENTED",AMBER,1);
+        text(x+24,514,"NO SETTINGS ARE SAVED IN THIS PREVIEW.",MUTED,1);
+    } else {
+        text(x,91,"DESEMBARC TERMINAL",MUTED,1);
+        text(x,120,"COMMAND CONSOLE",WHITE,2);
+        text(x,158,"TYPE HELP, ABOUT, VERSION, STATUS OR CLEAR. ENTER TO RUN.",MUTED,1);
+        outline_panel(x,204,cw,350,CYAN);
+        text(x+24,234,"DESEMBARC OS [PREVIEW] - SAFE LOCAL CONSOLE",GREEN,1);
+        hline(x+24,264,cw-48,0x20384C);
+        text(x+24,292,"OUTPUT:",MUTED,1);
+        text(x+24,322,output,WHITE,1);
+        text(x+24,392,"ROOT@DESEMBARC:",CYAN,1);
+        text(x+24,422,">",GREEN,1);
+        text(x+42,422,line,WHITE,1);
+        text(x+24,500,"KEYBOARD INPUT ENABLED  /  COMMANDS RUN IN MEMORY ONLY",MUTED,1);
+    }
+    outline_panel(x, h-92, cw, 54, GREEN);
+    text(x+18,h-72,"READY",GREEN,1);
+    text(x+120,h-72,"1-5 NAVIGATE  /  ESC HOME",MUTED,1);
+}
+static char key_ascii(uint8_t sc) {
+    static const char keys[58]={
+        0,27,'1','2','3','4','5','6','7','8','9','0','-','=','\b',
+        0,'Q','W','E','R','T','Y','U','I','O','P','[',']','\n',0,
+        'A','S','D','F','G','H','J','K','L',';','\'', '`',0,'\\',
+        'Z','X','C','V','B','N','M',',','.','/',0,'*',0,' '
+    };
+    return sc<58?keys[sc]:0;
+}
+static uint8_t inb(uint16_t port) {
+    uint8_t value;
+    __asm__ volatile("inb %1, %0" : "=a"(value) : "Nd"(port));
+    return value;
+}
+static int keyboard_read(void) {
+    if(inb(0x64)&1) return (int)inb(0x60);
+    return -1;
+}
+static void run_command(char *line,char *output) {
+    if(line[0]=='H'&&line[1]=='E'&&line[2]=='L'&&line[3]=='P'&&line[4]==0)
+        __builtin_strcpy(output,"HELP ABOUT VERSION STATUS CLEAR");
+    else if(line[0]=='A'&&line[1]=='B'&&line[2]=='O'&&line[3]=='U'&&line[4]=='T'&&line[5]==0)
+        __builtin_strcpy(output,"DESEMBARC IS AN INDEPENDENT OS PROTOTYPE.");
+    else if(line[0]=='V'&&line[1]=='E'&&line[2]=='R'&&line[3]=='S'&&line[4]=='I'&&line[5]=='O'&&line[6]=='N'&&line[7]==0)
+        __builtin_strcpy(output,"DESEMBARC OS PREVIEW 0.4");
+    else if(line[0]=='S'&&line[1]=='T'&&line[2]=='A'&&line[3]=='T'&&line[4]=='U'&&line[5]=='S'&&line[6]==0)
+        __builtin_strcpy(output,"KERNEL OK - VIDEO OK - STORAGE NOT READY");
+    else if(line[0]=='C'&&line[1]=='L'&&line[2]=='E'&&line[3]=='A'&&line[4]=='R'&&line[5]==0)
+        __builtin_strcpy(output,"CONSOLE CLEARED. TYPE HELP.");
+    else
+        __builtin_strcpy(output,"UNKNOWN COMMAND. TYPE HELP.");
 }
 
 static void fallback_text(void) {
@@ -241,10 +288,37 @@ void kernel_main(uint32_t magic,uint32_t mbi_addr) {
                 if(f->bpp==32 && f->framebuffer_type==1 && f->address<=0xFFFFFFFFu) {
                     fb=(volatile uint32_t*)(uintptr_t)f->address;
                     fb_pitch=f->pitch; fb_width=f->width; fb_height=f->height;
-                    if(fb_width>=800 && fb_height>=600) { draw_dashboard(); for(;;)__asm__ volatile("hlt"); }
+                    if(fb_width>=800 && fb_height>=600) {
+                        int page=0, redraw=1;
+                        char command[48]={0};
+                        char output[80]="TYPE HELP TO SEE AVAILABLE COMMANDS.";
+                        for(;;) {
+                            if(redraw) { draw_dashboard(page,command,output); redraw=0; }
+                            int sc=keyboard_read();
+                            if(sc<0) continue;
+                            if(sc&0x80) continue;
+                            if(sc==0x01) { page=0; redraw=1; continue; }
+                            if(sc>=0x02&&sc<=0x06) { page=sc-0x02; redraw=1; continue; }
+                            if(page!=4) continue;
+                            char ch=key_ascii((uint8_t)sc);
+                            if(ch=='\b') {
+                                size_t n=0; while(command[n]) n++;
+                                if(n) command[n-1]=0;
+                                redraw=1;
+                            } else if(ch=='\n') {
+                                run_command(command,output);
+                                command[0]=0;
+                                redraw=1;
+                            } else if(ch>=' '&&ch<='Z') {
+                                size_t n=0; while(command[n]&&n<47) n++;
+                                if(n<47) { command[n]=ch; command[n+1]=0; redraw=1; }
+                            }
+                        }
+                    }
                 }
             }
             if(tag->type==0) break;
+            if(tag->size<8) break;
             off=(off+tag->size+7u)&~7u;
         }
     }
