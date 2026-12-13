@@ -11,29 +11,32 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    container:
+      image: debian:bookworm
     timeout-minutes: 360
     steps:
+      - name: Prepare Debian build container
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates
+
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Install Debian Live build tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso \
+          apt-get update
+          apt-get install -y live-build debootstrap squashfs-tools xorriso \
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools isolinux syslinux-common
 
       - name: Configure DESEMBARC OS
         run: |
-          # Ubuntu's runner image ships a global live-build config pointing at
-          # obsolete Ubuntu releases. Remove it so config/auto/config controls
-          # the Debian Bookworm build.
-          sudo rm -f /etc/live/build.conf
           chmod +x config/auto/config
-          sudo lb config
+          lb config
 
       - name: Build bootable desktop system
         run: |
-          sudo lb build
+          lb build
 
       - name: Locate and validate ISO
         run: |
