@@ -1,10 +1,15 @@
 name: Test DESEMBARC OS Live ISO in QEMU
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/test-live-iso.yml"
   workflow_dispatch:
     inputs:
       source_run_id:
-        description: "GitHub Actions run ID containing the ISO artifact (Build #48: 49053978380)"
+        description: "GitHub Actions run ID containing the workstation ISO artifact"
         required: true
         default: "49056929558"
         type: string
@@ -23,7 +28,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: DESEMBARC_OS-2.0-amd64-ISO
-          run-id: ${{ inputs.source_run_id }}
+          run-id: ${{ inputs.source_run_id || '49056929558' }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ./iso-artifact
 
