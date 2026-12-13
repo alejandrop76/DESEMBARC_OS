@@ -320,7 +320,7 @@ void kernel_main(uint32_t magic,uint32_t mbi_addr) {
                     if(fb_width>=800 && fb_height>=600) {
                         int page=0, redraw=1;
                         int mouse_x=(int)fb_width/2, mouse_y=(int)fb_height/2;
-                        int mouse_buttons=0, previous_buttons=0;
+                        int previous_buttons=0;
                         int mouse_available=mouse_init();
                         char command[48]={0};
                         char output[80]="TYPE HELP TO SEE AVAILABLE COMMANDS.";
