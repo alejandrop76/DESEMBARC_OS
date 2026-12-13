@@ -1,0 +1,79 @@
+/* DESEMBARC OS AURA 2.1 — GTK3/XFCE visual layer */
+@define-color desembarc_bg #081426;
+@define-color desembarc_surface #0d2038;
+@define-color desembarc_surface_hi #132c49;
+@define-color desembarc_cyan #24d9f2;
+@define-color desembarc_text #e8f4ff;
+@define-color desembarc_muted #91a9c2;
+
+* {
+  -gtk-secondary-caret-color: @desembarc_cyan;
+  outline-color: alpha(@desembarc_cyan, 0.55);
+}
+window, .background {
+  background-color: @desembarc_bg;
+  color: @desembarc_text;
+}
+headerbar, .titlebar {
+  background-image: linear-gradient(to bottom, #102641, #0b1c31);
+  color: @desembarc_text;
+  border-color: #1c3c5a;
+  box-shadow: none;
+}
+button {
+  background-image: linear-gradient(to bottom, #183653, #102943);
+  color: @desembarc_text;
+  border: 1px solid #285273;
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+button:hover {
+  background-image: none;
+  background-color: #17405b;
+  border-color: @desembarc_cyan;
+}
+button:checked, button:active {
+  background-image: none;
+  background-color: #12516a;
+  border-color: @desembarc_cyan;
+}
+entry, textview, spinbutton, combobox, .view {
+  background-color: #071321;
+  color: @desembarc_text;
+  border: 1px solid #24415d;
+  border-radius: 7px;
+  caret-color: @desembarc_cyan;
+}
+selection {
+  background-color: alpha(@desembarc_cyan, 0.35);
+  color: #ffffff;
+}
+menu, .menu, .context-menu, popover {
+  background-color: @desembarc_surface;
+  color: @desembarc_text;
+  border: 1px solid #285273;
+}
+menuitem:hover {
+  background-color: #16415d;
+  color: #ffffff;
+}
+tooltip {
+  background-color: #102943;
+  color: @desembarc_text;
+  border: 1px solid @desembarc_cyan;
+}
+#xfce4-panel, .xfce4-panel {
+  background-color: rgba(6, 16, 30, 0.96);
+  color: @desembarc_text;
+  border-top: 1px solid alpha(@desembarc_cyan, 0.55);
+}
+#xfce4-panel button {
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  color: @desembarc_text;
+}
+#xfce4-panel button:hover {
+  background-color: alpha(@desembarc_cyan, 0.16);
+  color: @desembarc_cyan;
+}
