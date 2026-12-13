@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Keep only the newest workstation build running for this branch.
+concurrency:
+  group: desembarc-os-workstation-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-24.04
