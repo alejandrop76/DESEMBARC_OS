@@ -11,6 +11,17 @@ mb2_header:
     .long MB2_ARCH
     .long MB2_HEADER_LEN
     .long MB2_CHECKSUM
+
+    /* Ask GRUB for a 1024x768x32 graphics framebuffer. */
+    .short 5
+    .short 0
+    .long 20
+    .long 1024
+    .long 768
+    .long 32
+    .align 8
+
+    /* End of Multiboot2 header tags. */
     .short 0
     .short 0
     .long 8
@@ -28,6 +39,9 @@ stack_top:
 _start:
     cli
     mov $stack_top, %esp
+    /* Multiboot2: EAX=magic, EBX=information structure. */
+    push %ebx
+    push %eax
     call kernel_main
 1:
     hlt
