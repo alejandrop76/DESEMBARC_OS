@@ -234,6 +234,55 @@ static int keyboard_read(void) {
     if(inb(0x64)&1) return (int)inb(0x60);
     return -1;
 }
+ 
+static void outb(uint16_t port,uint8_t value) {
+    __asm__ volatile("outb %0, %1" : : "a"(value), "Nd"(port));
+}
+static int wait_input_clear(void) {
+    for(int i=0;i<100000;i++) if((inb(0x64)&2)==0) return 1;
+    return 0;
+}
+static int wait_output_full(void) {
+    for(int i=0;i<100000;i++) if(inb(0x64)&1) return 1;
+    return 0;
+}
+static int mouse_write(uint8_t value) {
+    if(!wait_input_clear()) return 0;
+    outb(0x64,0xD4);
+    if(!wait_input_clear()) return 0;
+    outb(0x60,value);
+    return wait_output_full() && inb(0x60)==0xFA;
+}
+static int mouse_init(void) {
+    if(!wait_input_clear()) return 0;
+    outb(0x64,0xA8);
+    if(!mouse_write(0xF6)) return 0;
+    return mouse_write(0xF4);
+}
+static int mouse_packet_index;
+static uint8_t mouse_packet[3];
+static int mouse_poll(int *dx,int *dy,int *buttons) {
+    if((inb(0x64)&0x21)!=0x21) return 0;
+    uint8_t value=inb(0x60);
+    if(mouse_packet_index==0 && !(value&0x08)) return 0;
+    mouse_packet[mouse_packet_index++]=value;
+    if(mouse_packet_index<3) return 0;
+    mouse_packet_index=0;
+    if(mouse_packet[0]&0xC0) return 0;
+    *dx=(int)(int8_t)mouse_packet[1];
+    *dy=-(int)(int8_t)mouse_packet[2];
+    *buttons=mouse_packet[0]&7;
+    return 1;
+}
+static void draw_cursor(int x,int y) {
+    for(int i=0;i<14;i++) {
+        for(int j=0;j<=i/2;j++) {
+            pixel(x+j,y+i,0xF4FBFF);
+            if(j==0 || j==i/2) pixel(x+j,y+i,0x10243A);
+        }
+    }
+}
+
 static void copy_string(char *dst,const char *src) { while((*dst++=*src++)!=0) {} }
 static void run_command(char *line,char *output) {
     if(line[0]=='H'&&line[1]=='E'&&line[2]=='L'&&line[3]=='P'&&line[4]==0)
@@ -270,10 +319,33 @@ void kernel_main(uint32_t magic,uint32_t mbi_addr) {
                     fb_pitch=f->pitch; fb_width=f->width; fb_height=f->height;
                     if(fb_width>=800 && fb_height>=600) {
                         int page=0, redraw=1;
+                        int mouse_x=(int)fb_width/2, mouse_y=(int)fb_height/2;
+                        int mouse_buttons=0, previous_buttons=0;
+                        int mouse_available=mouse_init();
                         char command[48]={0};
                         char output[80]="TYPE HELP TO SEE AVAILABLE COMMANDS.";
                         for(;;) {
                             if(redraw) { draw_dashboard(page,command,output); redraw=0; }
+                            if(mouse_available) {
+                                int dx=0,dy=0,buttons=0;
+                                if(mouse_poll(&dx,&dy,&buttons)) {
+                                    mouse_x+=dx; mouse_y+=dy;
+                                    if(mouse_x<0) mouse_x=0;
+                                    if(mouse_y<0) mouse_y=0;
+                                    if(mouse_x>=(int)fb_width) mouse_x=(int)fb_width-1;
+                                    if(mouse_y>=(int)fb_height) mouse_y=(int)fb_height-1;
+                                    if((buttons&1) && !(previous_buttons&1)) {
+                                        if(mouse_x>=12 && mouse_x<=182 && mouse_y>=116 && mouse_y<346) {
+                                            int selected=(mouse_y-116)/46;
+                                            if(selected>=0 && selected<5) { page=selected; redraw=1; }
+                                        }
+                                    }
+                                    previous_buttons=buttons;
+                                    redraw=1;
+                                }
+                            }
+                            if(redraw) { draw_dashboard(page,command,output); redraw=0; }
+                            draw_cursor(mouse_x,mouse_y);
                             int sc=keyboard_read();
                             if(sc<0) continue;
                             if(sc&0x80) continue;
