@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Welcome to DESEMBARC OS
+Comment=Getting started with your desktop
+Exec=xfce4-terminal --title="DESEMBARC OS" --command="sh -lc 'echo DESEMBARC OS 1.0; echo; echo "Welcome. Your desktop, files, mouse, keyboard and applications are ready."; echo; echo "Open the Applications menu to explore the system."; exec sh'"
+Icon=computer
+Terminal=false
+Categories=System;
