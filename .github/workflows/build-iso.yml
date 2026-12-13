@@ -86,7 +86,30 @@ jobs:
           Categories=Graphics;3DGraphics;
           StartupNotify=true
           EOF
-          echo "DESEMBARC ENGINE and MODELER installed into live filesystem"
+          # Put both first-party apps directly on the live user's desktop.
+          mkdir -p config/includes.chroot/etc/skel/Desktop
+          cp config/includes.chroot/usr/share/applications/desembarc-engine.desktop config/includes.chroot/etc/skel/Desktop/
+          cp config/includes.chroot/usr/share/applications/desembarc-modeler.desktop config/includes.chroot/etc/skel/Desktop/
+          chmod +x config/includes.chroot/etc/skel/Desktop/desembarc-engine.desktop config/includes.chroot/etc/skel/Desktop/desembarc-modeler.desktop
+          cat > config/includes.chroot/etc/skel/Desktop/LEEME-DESEMBARC.txt <<'EOF'
+          DESEMBARC OS 2.0 WORKSTATION
+          DESEMBARC GAMES
+
+          Aplicaciones propias:
+          - DESEMBARC ENGINE 0.2.2: editor de desarrollo de videojuegos.
+          - DESEMBARC MODELER 0.1.0: herramienta de modelado 3D.
+
+          Abre los accesos directos del escritorio. Estas versiones Linux son
+          experimentales; si una aplicación no inicia, abre Terminal y ejecuta
+          su launch.sh desde /opt/desembarc para consultar el error.
+          EOF
+          # Fail the build if branding or either app launcher is missing.
+          test -s config/includes.chroot/usr/share/backgrounds/desembarc/wallpaper.svg
+          test -s config/includes.chroot/etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml
+          test -s config/includes.chroot/etc/live/config.conf.d/10-desembarc.conf
+          test -x config/includes.chroot/etc/skel/Desktop/desembarc-engine.desktop
+          test -x config/includes.chroot/etc/skel/Desktop/desembarc-modeler.desktop
+          echo "DESEMBARC ENGINE, MODELER, desktop shortcuts and branding verified"
 
       - name: Configure DESEMBARC OS
         run: |
