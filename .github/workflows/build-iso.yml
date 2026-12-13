@@ -27,8 +27,49 @@ jobs:
       - name: Install Debian Live build tools
         run: |
           apt-get update
-          apt-get install -y live-build debootstrap squashfs-tools xorriso \
+          apt-get install -y live-build debootstrap squashfs-tools xorriso unzip nodejs npm \
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools isolinux syslinux-common
+
+      - name: Integrate DESEMBARC ENGINE and MODELER
+        run: |
+          set -eux
+          test -s DESEMBARC_OS_2_Linux_Port_Kit.zip
+          mkdir -p /tmp/desembarc-port config/includes.chroot/opt/desembarc
+          unzip -q DESEMBARC_OS_2_Linux_Port_Kit.zip -d /tmp/desembarc-port
+          cp -a /tmp/desembarc-port/DESEMBARC_OS_2_Linux_Port_Kit/engine config/includes.chroot/opt/desembarc/engine
+          cp -a /tmp/desembarc-port/DESEMBARC_OS_2_Linux_Port_Kit/modeler config/includes.chroot/opt/desembarc/modeler
+          chmod +x config/includes.chroot/opt/desembarc/engine/{install,launch}.sh
+          chmod +x config/includes.chroot/opt/desembarc/modeler/{install,launch}.sh
+          (cd config/includes.chroot/opt/desembarc/engine && npm install --omit=dev --no-audit --no-fund)
+          (cd config/includes.chroot/opt/desembarc/modeler && npm install --omit=dev --no-audit --no-fund)
+          test -x config/includes.chroot/opt/desembarc/engine/node_modules/.bin/electron
+          test -x config/includes.chroot/opt/desembarc/modeler/node_modules/.bin/electron
+          mkdir -p config/includes.chroot/usr/share/applications
+          cat > config/includes.chroot/usr/share/applications/desembarc-engine.desktop <<'EOF'
+          [Desktop Entry]
+          Version=1.0
+          Type=Application
+          Name=DESEMBARC ENGINE 0.2.2
+          Comment=Editor de videojuegos de DESEMBARC GAMES
+          Exec=/opt/desembarc/engine/launch.sh
+          Icon=/opt/desembarc/engine/img/icono.png
+          Terminal=false
+          Categories=Development;IDE;Game;
+          StartupNotify=true
+          EOF
+          cat > config/includes.chroot/usr/share/applications/desembarc-modeler.desktop <<'EOF'
+          [Desktop Entry]
+          Version=1.0
+          Type=Application
+          Name=DESEMBARC MODELER 0.1.0
+          Comment=Modelador 3D de DESEMBARC GAMES
+          Exec=/opt/desembarc/modeler/launch.sh
+          Icon=/opt/desembarc/modeler/img/icono.png
+          Terminal=false
+          Categories=Graphics;3DGraphics;
+          StartupNotify=true
+          EOF
+          echo "DESEMBARC ENGINE and MODELER installed into live filesystem"
 
       - name: Configure DESEMBARC OS
         run: |
