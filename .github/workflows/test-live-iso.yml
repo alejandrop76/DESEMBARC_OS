@@ -1,13 +1,18 @@
 name: Test DESEMBARC OS Live ISO in QEMU
 
 on:
-  push:
+  workflow_run:
+    workflows:
+      - Build DESEMBARC OS 2.0 Workstation ISO
     branches:
       - main
+      - release/2.0-workstation
+    types:
+      - completed
   workflow_dispatch:
     inputs:
       source_run_id:
-        description: "GitHub Actions run ID containing the workstation ISO artifact"
+        description: "Successful build run ID containing the workstation ISO artifact"
         required: true
         default: "49056929558"
         type: string
@@ -18,15 +23,25 @@ permissions:
 
 jobs:
   qemu-live-smoke-test:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     name: Boot Live ISO in QEMU
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
+      - name: Select source build
+        id: source
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            echo "run_id=${{ github.event.workflow_run.id }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_id=${{ inputs.source_run_id }}" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Download ISO artifact from selected build
         uses: actions/download-artifact@v4
         with:
           name: DESEMBARC_OS-2.0-amd64-ISO
-          run-id: ${{ inputs.source_run_id || '49056929558' }}
+          run-id: ${{ steps.source.outputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ./iso-artifact
 
@@ -35,13 +50,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y qemu-system-x86 qemu-utils tesseract-ocr
 
-      - name: Locate ISO and boot virtual machine
+      - name: Boot Live ISO and capture desktop
         id: boot
         run: |
           set -euxo pipefail
           ISO="$(find ./iso-artifact -type f -name '*.iso' -print -quit)"
           test -n "$ISO"
-          echo "ISO=$ISO" >> "$GITHUB_ENV"
+          mkdir -p test-results
+          echo "Source build run: ${{ steps.source.outputs.run_id }}" > test-results/test-report.txt
+          stat -c 'ISO size: %s bytes' "$ISO" | tee -a test-results/test-report.txt
           qemu-system-x86_64 \
             -machine accel=tcg \
             -cpu max \
@@ -56,7 +73,6 @@ jobs:
             -no-shutdown \
             > /tmp/desembarc-qemu.log 2>&1 &
           echo $! > /tmp/desembarc-qemu.pid
-          echo "QEMU started; allowing the Live system time to boot."
           python3 - <<'PY'
           import json, os, socket, time
           path = "/tmp/desembarc-qmp.sock"
@@ -69,39 +85,35 @@ jobs:
           s.connect(path)
           f = s.makefile("rwb", buffering=0)
           greeting = json.loads(f.readline())
-          f.write(b'{"execute":"qmp_capabilities"}\r\n')
+          f.write(b'{"execute":"qmp_capabilities"}\\r\\n')
           f.readline()
-          print("QEMU monitor ready:", greeting.get("QMP", {}).get("version", {}))
-          def command(command, arguments=None, command_id=1):
-              payload = {"execute": command, "id": command_id}
+          def command(name, arguments=None, command_id=1):
+              payload = {"execute": name, "id": command_id}
               if arguments is not None:
                   payload["arguments"] = arguments
-              f.write((json.dumps(payload) + "\r\n").encode())
+              f.write((json.dumps(payload) + "\\r\\n").encode())
               while True:
                   response = json.loads(f.readline())
                   if response.get("id") == command_id:
                       if "error" in response:
                           raise RuntimeError(str(response["error"]))
                       return response
-          print("Giving GRUB a moment, then selecting the default Live system entry...")
           time.sleep(8)
           command("human-monitor-command", {"command-line": "sendkey ret"}, 2)
-          print("Enter sent to GRUB. Waiting 300 seconds for the Live desktop...")
+          print("Selected Live system; waiting for XFCE desktop...")
           time.sleep(300)
           command("screendump", {"filename": "/tmp/desembarc-live-screen.ppm"}, 3)
           s.close()
           PY
           test -s /tmp/desembarc-live-screen.ppm
-          if ! kill -0 "$(cat /tmp/desembarc-qemu.pid)"; then
-            echo "QEMU exited before the screenshot was captured."
-            cat /tmp/desembarc-qemu.log
-            exit 1
-          fi
-          mkdir -p test-results
           cp /tmp/desembarc-live-screen.ppm test-results/live-desktop.ppm
           cp /tmp/desembarc-qemu.log test-results/qemu.log
           tesseract test-results/live-desktop.ppm stdout 2>/dev/null | tee test-results/screen-ocr.txt || true
-          echo "QEMU remained running for the boot window and a screenshot was captured."
+          if ! grep -Eiq 'Applications|DESEMBARC|Live user' test-results/screen-ocr.txt; then
+            echo "Desktop text not detected; screenshot may still show the boot menu." | tee -a test-results/test-report.txt
+            exit 1
+          fi
+          echo "PASS: XFCE desktop text detected in captured screen." | tee -a test-results/test-report.txt
           kill "$(cat /tmp/desembarc-qemu.pid)" || true
 
       - name: Upload QEMU screenshot and logs
@@ -111,4 +123,4 @@ jobs:
           name: DESEMBARC-OS-QEMU-test-results
           path: test-results/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 30
