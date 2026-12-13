@@ -1,29 +1,28 @@
-# Aplicaciones DESEMBARC GAMES en Linux
+# Aplicaciones DESEMBARC GAMES en DESEMBARC OS 2.0
 
-Objetivo de DESEMBARC OS 2.0:
+## Aplicaciones propias incluidas en la imagen
+
 - DESEMBARC ENGINE 0.2.2
 - DESEMBARC MODELER 0.1.0
 
-## Estado real
+El workflow extrae el kit de portabilidad Electron, incorpora los recursos en /opt/desembarc y prepara el runtime Electron para Linux durante la compilación. Los paquetes originales proporcionados eran aplicaciones Electron empaquetadas para Windows; por tanto, la integración Linux es experimental y no equivale a una versión Linux nativa certificada.
 
-Los paquetes Windows entregados contienen los recursos de las aplicaciones Electron (HTML, CSS, JavaScript y assets), pero no contienen un paquete Linux listo para ejecutar. Se ha preparado el runtime de Debian (Electron, Node.js, npm y bibliotecas gráficas) en la imagen.
+## Verificación pendiente en máquina arrancada
 
-**Las aplicaciones todavía no están incluidas ni verificadas dentro de la ISO.** No se crean accesos directos ficticios.
+La compilación #48 confirmó que ambos directorios, sus dependencias Electron y los accesos directos se integran en el sistema de archivos de la ISO. Eso no demuestra por sí solo que las interfaces y todas sus funciones trabajen correctamente.
 
-## Próxima integración
+Pruebas necesarias:
+1. Arrancar la ISO en una máquina virtual con aceleración gráfica cuando esté disponible.
+2. Iniciar ENGINE y MODELER desde el menú de aplicaciones.
+3. Comprobar diálogos de archivos, rutas Linux y permisos.
+4. Crear, guardar y volver a abrir un proyecto y un modelo de prueba.
+5. Comprobar WebGL, renderizado, exportación GLB y comunicación entre aplicaciones.
+6. Revisar la salida de terminal si alguna dependencia o recurso falla.
 
-Colocar los directorios de aplicación extraídos y revisados en:
-- /opt/desembarc/engine/
-- /opt/desembarc/modeler/
+## Herramientas de creación complementarias
 
-Cada directorio debe contener package.json, main.js, preload.js y los recursos web. Después se crearán los lanzadores .desktop y se comprobarán las funciones en una sesión XFCE real.
+DESEMBARC MODELER es la aplicación propia de modelado. La imagen añade FreeCAD, OpenSCAD y MeshLab para CAD, diseño paramétrico y tratamiento de mallas; no se instala Blender.
 
-## Pruebas necesarias
+DESEMBARC ENGINE es la herramienta propia para creación de videojuegos. La imagen incluye bibliotecas y SDK de SDL2, OpenGL, Vulkan, Assimp, Bullet, OpenAL y SFML para desarrollo y pruebas de software gráfico.
 
-1. Inicio de ambas aplicaciones con Electron para Linux.
-2. Apertura y guardado de proyectos/modelos.
-3. Diálogos de archivos y rutas Linux.
-4. Renderizado WebGL y aceleración gráfica.
-5. Exportación GLB y comunicación entre Engine y Modeler.
-
-La compatibilidad no se considera confirmada hasta superar esas pruebas. Mantener copias de seguridad de los proyectos durante las pruebas.
+No se debe declarar una aplicación funcional hasta completar las pruebas en una sesión real de DESEMBARC OS.

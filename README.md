@@ -1,41 +1,31 @@
-# DESEMBARC OS
+# DESEMBARC OS 2.0 Workstation
 
-**DESEMBARC OS 1.0** is a Debian-based, 64-bit desktop live system. It uses the Linux kernel and the XFCE desktop environment to provide real mouse and keyboard support, movable windows, a file manager, removable-drive access, networking, audio controls, a terminal and desktop applications.
+DESEMBARC OS 2.0 is a 64-bit Debian Bookworm live workstation prepared for DESEMBARC GAMES software, game, creative and business workflows.
 
-This is a deliberate change from the earlier experimental 32-bit framebuffer kernel. Building a usable desktop operating system requires mature hardware drivers, memory management, filesystems and a graphical stack; DESEMBARC now packages those capabilities on a stable Linux foundation rather than presenting simulated controls as working features.
+## Included platform
 
-## Desktop features
-
-- XFCE graphical desktop with real window management.
-- Mouse, keyboard and standard PC input through Linux drivers.
-- Thunar file manager, folders, file operations and removable-media support.
-- Firefox ESR web browser.
-- NetworkManager graphical network controls and Wi-Fi support (hardware/firmware dependent).
-- Audio controls with PipeWire/WirePlumber and PulseAudio compatibility.
-- Terminal, text editor, image viewer and archive manager.
-- DESEMBARC branding, dark desktop settings and custom wallpaper.
-- Debian Live boot environment; changes made in a normal live session are not guaranteed to persist after reboot.
+- Debian Bookworm amd64 with XFCE, GRUB BIOS/UEFI and Debian Live.
+- Firefox ESR and Chromium.
+- DESEMBARC ENGINE 0.2.2 and DESEMBARC MODELER 0.1.0 (experimental Electron/Linux packaging; see the app verification notes below).
+- Development toolchains: C/C++, Python scientific and web packages, Node.js, Java, Go, Rust, debugging and build tools.
+- Graphics/game development libraries: SDL2, OpenGL, Vulkan, Assimp, Bullet, OpenAL and SFML.
+- Creative applications: GIMP, Inkscape, Krita, Kdenlive, Audacity, OBS Studio, Darktable, RawTherapee, Scribus, FreeCAD, OpenSCAD and MeshLab.
+- Office and technical publishing: LibreOffice and TeX Live.
+- Infrastructure: Docker, Podman, QEMU/KVM tooling, PostgreSQL, MariaDB, Redis, Apache, Nginx and PHP.
+- Network, backup, remote access and system administration tools.
 
 ## Build
 
-The GitHub Actions workflow builds a Debian Live ISO for amd64. It installs the XFCE desktop and selected applications into the live image.
+GitHub Actions builds the amd64 hybrid ISO from the release/2.0-workstation branch. Package lists are maintained in config/package-lists/. The build validates the ISO filesystem and boot metadata and uploads the ISO as an Actions artifact.
 
-1. Open the **Actions** tab.
-2. Select **Build DESEMBARC OS Desktop ISO**.
-3. Wait for every build step to finish successfully.
-4. Download the artifact **DESEMBARC_OS-1.0-amd64-ISO**.
-5. Extract the ISO from the downloaded ZIP.
+## Testing status
 
-## Try it safely
+A successful ISO build proves that the image was assembled and passed the workflow's structural checks. It does not replace boot testing on virtual or physical hardware. DESEMBARC ENGINE and MODELER are experimental Electron repackagings of Windows application resources; their launch, rendering, file operations and project workflows must be tested in a live Linux session before they can be called verified.
 
-Use a virtual machine first (VirtualBox or another x86-64 hypervisor). Allocate at least 4 GB RAM, 2 CPU cores and 25 GB virtual disk space. Enable EFI if the VM firmware requires it. Attach the ISO as a virtual optical disk and boot it.
+## Size target
 
-The ISO is a live desktop image. The presence of the Debian Live installer option depends on the generated image and must be confirmed by testing the resulting ISO; do not assume an installation to disk is available until that test is complete.
+The long-term target is approximately 28 GB only if that size is justified by useful installed applications, SDKs, documentation and licensed creative resources. The project does not use padding files or dummy data to inflate the ISO. Actual ISO size is reported after each successful build.
 
-## Important status
+## Safe testing
 
-The earlier hand-written framebuffer kernel remains in the repository as an experimental learning prototype. It is not the kernel used by the Debian desktop ISO build.
-
-The new target is a usable desktop distribution, not a new kernel. Hardware support depends on the Linux kernel and available firmware. Wi-Fi, graphics acceleration and audio can vary by machine. The ISO must pass its GitHub Actions build and then be boot-tested in a VM before calling the release verified.
-
-Do not install an untested image over your main computer's disk. Back up important data and test in a virtual machine first.
+Test the ISO in a virtual machine first. Do not overwrite a primary computer's disk with an untested image. Back up important files before installing any operating system.
