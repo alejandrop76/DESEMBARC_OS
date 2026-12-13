@@ -103,16 +103,6 @@ static void outline_panel(int x,int y,int w,int h,uint32_t accent) {
     hline(x,y+h-1,w,0x20384C); vline(x+w-1,y,h,0x20384C);
     rect(x,y,3,h,accent);
 }
-static void mini_chart(int x,int y,int w,int h,uint32_t color,int seed) {
-    int prev=y+h/2;
-    for(int i=1;i<w;i++) {
-        int wave=((i*17+seed*13)%31)-15;
-        int next=y+h/2+wave*h/40;
-        int lo=prev<next?prev:next, hi=prev>next?prev:next;
-        vline(x+i,lo,hi-lo+1,color);
-        prev=next;
-    }
-}
 static void draw_dashboard(int page, const char *line, const char *output) {
     int w=(int)fb_width, h=(int)fb_height;
     rect(0,0,w,h,0x070D16);
