@@ -24,7 +24,7 @@ jobs:
         run: |
           mkdir -p build iso/boot/grub
           gcc -m32 -std=gnu11 -ffreestanding -fno-pie -fno-stack-protector \
-            -fno-asynchronous-unwind-tables -O2 -Wall -Wextra \
+            -fno-asynchronous-unwind-tables -O2 -Wall -Wextra -Werror \
             -c kernel/kernel.c -o build/kernel.o
           gcc -m32 -ffreestanding -fno-pie -c boot/boot.S -o build/boot.o
           ld -m elf_i386 -T kernel/linker.ld -nostdlib \
@@ -35,6 +35,8 @@ jobs:
         run: |
           cp build/kernel.elf iso/boot/kernel.elf
           grub-mkrescue -o build/DESEMBARC_OS.iso iso
+          test -s build/DESEMBARC_OS.iso
+          xorriso -indev build/DESEMBARC_OS.iso -ls /boot
 
       - name: Upload ISO
         uses: actions/upload-artifact@v4
