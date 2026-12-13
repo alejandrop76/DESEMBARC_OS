@@ -6,7 +6,7 @@ on:
       source_run_id:
         description: "GitHub Actions run ID containing the ISO artifact (Build #48: 49053978380)"
         required: true
-        default: "49053978380"
+        default: "49056929558"
         type: string
 
 permissions:
@@ -17,7 +17,7 @@ jobs:
   qemu-live-smoke-test:
     name: Boot Live ISO in QEMU
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Download ISO artifact from selected build
         uses: actions/download-artifact@v4
@@ -69,12 +69,23 @@ jobs:
           f.write(b'{"execute":"qmp_capabilities"}\r\n')
           f.readline()
           print("QEMU monitor ready:", greeting.get("QMP", {}).get("version", {}))
-          print("Waiting 180 seconds for the Live desktop to start...")
-          time.sleep(180)
-          f.write(b'{"execute":"screendump","arguments":{"filename":"/tmp/desembarc-live-screen.ppm"}}\r\n')
-          response = json.loads(f.readline())
-          if "error" in response:
-              raise SystemExit("Could not capture VM screen: " + str(response["error"]))
+          def command(command, arguments=None, command_id=1):
+              payload = {"execute": command, "id": command_id}
+              if arguments is not None:
+                  payload["arguments"] = arguments
+              f.write((json.dumps(payload) + "\r\n").encode())
+              while True:
+                  response = json.loads(f.readline())
+                  if response.get("id") == command_id:
+                      if "error" in response:
+                          raise RuntimeError(str(response["error"]))
+                      return response
+          print("Giving GRUB a moment, then selecting the default Live system entry...")
+          time.sleep(8)
+          command("human-monitor-command", {"command-line": "sendkey ret"}, 2)
+          print("Enter sent to GRUB. Waiting 300 seconds for the Live desktop...")
+          time.sleep(300)
+          command("screendump", {"filename": "/tmp/desembarc-live-screen.ppm"}, 3)
           s.close()
           PY
           test -s /tmp/desembarc-live-screen.ppm
