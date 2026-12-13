@@ -1,45 +1,41 @@
 # DESEMBARC OS
 
-**DESEMBARC OS 0.5** es un prototipo arrancable de sistema operativo independiente para x86 de 32 bits. Arranca mediante GRUB/Multiboot2 y dibuja una interfaz gráfica directamente en el framebuffer, sin Linux ni Windows debajo.
+**DESEMBARC OS 1.0** is a Debian-based, 64-bit desktop live system. It uses the Linux kernel and the XFCE desktop environment to provide real mouse and keyboard support, movable windows, a file manager, removable-drive access, networking, audio controls, a terminal and desktop applications.
 
-## Novedades de 0.4
+This is a deliberate change from the earlier experimental 32-bit framebuffer kernel. Building a usable desktop operating system requires mature hardware drivers, memory management, filesystems and a graphical stack; DESEMBARC now packages those capabilities on a stable Linux foundation rather than presenting simulated controls as working features.
 
-- Escritorio gráfico dividido en navegación y área de trabajo.
-- Cinco secciones navegables desde el teclado.
-- Controlador PS/2 de ratón en modo sondeo: cursor gráfico y clic en la barra lateral para cambiar de sección.
-- Consola local con comandos de demostración.
-- Información de arranque, vídeo y entrada.
-- Comprobaciones de compilación más estrictas: el kernel debe compilar sin warnings.
-- Verificación de que la ISO contiene los ficheros de arranque.
+## Desktop features
 
-## Controles
+- XFCE graphical desktop with real window management.
+- Mouse, keyboard and standard PC input through Linux drivers.
+- Thunar file manager, folders, file operations and removable-media support.
+- Firefox ESR web browser.
+- NetworkManager graphical network controls and Wi-Fi support (hardware/firmware dependent).
+- Audio controls with PipeWire/WirePlumber and PulseAudio compatibility.
+- Terminal, text editor, image viewer and archive manager.
+- DESEMBARC branding, dark desktop settings and custom wallpaper.
+- Debian Live boot environment; changes made in a normal live session are not guaranteed to persist after reboot.
 
-- Teclas **1–5**: Overview, Applications, Files, Settings y Terminal.
-- **Esc**: volver a Overview.
-- Ratón PS/2: mueve el cursor y haz clic en las secciones de la barra lateral.
-- En Terminal: escribe un comando y pulsa Enter.
-- Comandos disponibles: `HELP`, `ABOUT`, `VERSION`, `STATUS` y `CLEAR`.
+## Build
 
-## Obtener la ISO
+The GitHub Actions workflow builds a Debian Live ISO for amd64. It installs the XFCE desktop and selected applications into the live image.
 
-1. Abre la pestaña **Actions** de este repositorio.
-2. Entra en la ejecución más reciente de **Build DESEMBARC OS ISO**.
-3. Espera a que el trabajo termine en verde.
-4. Descarga el artefacto **DESEMBARC_OS-ISO**.
-5. Extrae `DESEMBARC_OS.iso` del ZIP.
+1. Open the **Actions** tab.
+2. Select **Build DESEMBARC OS Desktop ISO**.
+3. Wait for every build step to finish successfully.
+4. Download the artifact **DESEMBARC_OS-1.0-amd64-ISO**.
+5. Extract the ISO from the downloaded ZIP.
 
-## Probar en una máquina virtual
+## Try it safely
 
-Crea una máquina virtual x86 de 32 bits, asigna al menos 128 MB de RAM y arranca desde la ISO. Usa un adaptador gráfico estándar y habilita la captura del teclado dentro de la ventana de la VM.
+Use a virtual machine first (VirtualBox or another x86-64 hypervisor). Allocate at least 4 GB RAM, 2 CPU cores and 25 GB virtual disk space. Enable EFI if the VM firmware requires it. Attach the ISO as a virtual optical disk and boot it.
 
-## Estado real del proyecto
+The ISO is a live desktop image. The presence of the Debian Live installer option depends on the generated image and must be confirmed by testing the resulting ISO; do not assume an installation to disk is available until that test is complete.
 
-Esto sigue siendo un **prototipo experimental**, no un reemplazo de Windows todavía. La navegación por teclado y ratón y la consola son funcionales; el apartado de archivos es un mapa ilustrativo del repositorio, y los paneles de aplicaciones son marcadores de funciones futuras. Todavía faltan, entre otras cosas:
+## Important status
 
-- Sistema de archivos real y almacenamiento persistente (el panel Files aún es demostrativo).
-- Gestor de memoria y procesos.
-- Controladores completos, ratón, USB, audio y red.
-- Ventanas, compositor, aplicaciones instalables y seguridad.
-- Gestión de energía y compatibilidad amplia con hardware.
+The earlier hand-written framebuffer kernel remains in the repository as an experimental learning prototype. It is not the kernel used by the Debian desktop ISO build.
 
-No lo instales en un disco físico ni lo uses con datos importantes. Pruébalo primero en una máquina virtual y conserva instantáneas.
+The new target is a usable desktop distribution, not a new kernel. Hardware support depends on the Linux kernel and available firmware. Wi-Fi, graphics acceleration and audio can vary by machine. The ISO must pass its GitHub Actions build and then be boot-tested in a VM before calling the release verified.
+
+Do not install an untested image over your main computer's disk. Back up important data and test in a virtual machine first.
