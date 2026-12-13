@@ -20,7 +20,6 @@ typedef struct {
 static volatile uint32_t *fb;
 static uint32_t fb_pitch, fb_width, fb_height;
 
-static const uint32_t BG      = 0x070D18;
 static const uint32_t CYAN    = 0x31DFFF;
 static const uint32_t BLUE    = 0x287BFF;
 static const uint32_t WHITE   = 0xDDF7FF;
