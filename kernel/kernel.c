@@ -244,19 +244,20 @@ static int keyboard_read(void) {
     if(inb(0x64)&1) return (int)inb(0x60);
     return -1;
 }
+static void copy_string(char *dst,const char *src) { while((*dst++=*src++)!=0) {} }
 static void run_command(char *line,char *output) {
     if(line[0]=='H'&&line[1]=='E'&&line[2]=='L'&&line[3]=='P'&&line[4]==0)
-        __builtin_strcpy(output,"HELP ABOUT VERSION STATUS CLEAR");
+        copy_string(output,"HELP ABOUT VERSION STATUS CLEAR");
     else if(line[0]=='A'&&line[1]=='B'&&line[2]=='O'&&line[3]=='U'&&line[4]=='T'&&line[5]==0)
-        __builtin_strcpy(output,"DESEMBARC IS AN INDEPENDENT OS PROTOTYPE.");
+        copy_string(output,"DESEMBARC IS AN INDEPENDENT OS PROTOTYPE.");
     else if(line[0]=='V'&&line[1]=='E'&&line[2]=='R'&&line[3]=='S'&&line[4]=='I'&&line[5]=='O'&&line[6]=='N'&&line[7]==0)
-        __builtin_strcpy(output,"DESEMBARC OS PREVIEW 0.4");
+        copy_string(output,"DESEMBARC OS PREVIEW 0.4");
     else if(line[0]=='S'&&line[1]=='T'&&line[2]=='A'&&line[3]=='T'&&line[4]=='U'&&line[5]=='S'&&line[6]==0)
-        __builtin_strcpy(output,"KERNEL OK - VIDEO OK - STORAGE NOT READY");
+        copy_string(output,"KERNEL OK - VIDEO OK - STORAGE NOT READY");
     else if(line[0]=='C'&&line[1]=='L'&&line[2]=='E'&&line[3]=='A'&&line[4]=='R'&&line[5]==0)
-        __builtin_strcpy(output,"CONSOLE CLEARED. TYPE HELP.");
+        copy_string(output,"CONSOLE CLEARED. TYPE HELP.");
     else
-        __builtin_strcpy(output,"UNKNOWN COMMAND. TYPE HELP.");
+        copy_string(output,"UNKNOWN COMMAND. TYPE HELP.");
 }
 
 static void fallback_text(void) {
