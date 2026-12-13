@@ -30,6 +30,23 @@ jobs:
           apt-get install -y live-build debootstrap squashfs-tools xorriso unzip nodejs npm \
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools isolinux syslinux-common
 
+      - name: Validate workstation package selections
+        run: |
+          set -eu
+          apt-get update
+          for list in config/package-lists/*.list.chroot; do
+            echo "Checking $list"
+            while IFS= read -r package; do
+              case "$package" in ''|'#'*) continue ;; esac
+              if ! apt-cache show "$package" >/dev/null 2>&1; then
+                echo "::error::Debian Bookworm package not found: $package"
+                exit 1
+              fi
+            done < "$list"
+          done
+          echo "=== Available build disk ==="
+          df -h /
+
       - name: Integrate DESEMBARC ENGINE and MODELER
         run: |
           set -eux
