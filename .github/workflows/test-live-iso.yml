@@ -85,13 +85,13 @@ jobs:
           s.connect(path)
           f = s.makefile("rwb", buffering=0)
           greeting = json.loads(f.readline())
-          f.write(b'{"execute":"qmp_capabilities"}\\r\\n')
+          f.write(b'{"execute":"qmp_capabilities"}\r\n')
           f.readline()
           def command(name, arguments=None, command_id=1):
               payload = {"execute": name, "id": command_id}
               if arguments is not None:
                   payload["arguments"] = arguments
-              f.write((json.dumps(payload) + "\\r\\n").encode())
+              f.write((json.dumps(payload) + "\r\n").encode())
               while True:
                   response = json.loads(f.readline())
                   if response.get("id") == command_id:
