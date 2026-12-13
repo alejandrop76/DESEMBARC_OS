@@ -231,7 +231,9 @@ static uint8_t inb(uint16_t port) {
     return value;
 }
 static int keyboard_read(void) {
-    if(inb(0x64)&1) return (int)inb(0x60);
+    uint8_t status=inb(0x64);
+    /* Status bit 5 marks auxiliary (mouse) data; never steal it here. */
+    if((status&1) && !(status&0x20)) return (int)inb(0x60);
     return -1;
 }
  
