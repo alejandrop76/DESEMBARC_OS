@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     container:
       image: debian:bookworm
+      options: --privileged
     timeout-minutes: 360
     steps:
       - name: Prepare Debian build container
@@ -26,7 +27,7 @@ jobs:
       - name: Install Debian Live build tools
         run: |
           apt-get update
-          apt-get install -y live-build debootstrap squashfs-tools xorriso \
+          apt-get install -y live-build debootstrap squashfs-tools xorriso \\
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools isolinux syslinux-common
 
       - name: Configure DESEMBARC OS
