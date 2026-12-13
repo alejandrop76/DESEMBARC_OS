@@ -1,9 +1,10 @@
-NAME="DESEMBARC OS"
 PRETTY_NAME="DESEMBARC OS 2.0 Workstation"
-ID=desembarc
-ID_LIKE=debian
+NAME="DESEMBARC OS"
 VERSION_ID="2.0"
-VERSION="2.0 (Bookworm)"
+VERSION="2.0 Workstation"
+VERSION_CODENAME=bookworm
+ID=deembarc
+ID_LIKE=debian
 HOME_URL="https://github.com/alejandrop76/DESEMBARC_OS"
 SUPPORT_URL="https://github.com/alejandrop76/DESEMBARC_OS/issues"
 BUG_REPORT_URL="https://github.com/alejandrop76/DESEMBARC_OS/issues"
