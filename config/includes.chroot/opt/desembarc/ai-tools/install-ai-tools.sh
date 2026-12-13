@@ -29,7 +29,7 @@ bash "$APP_DIR/install-claude.sh"
 rm -f "$APP_DIR/install-claude.sh"
 
 if [ -t 0 ]; then
-  printf '\\n'
+  printf '\n'
   read -r -p "¿Instalar también Claude Desktop beta (requiere sudo y descarga adicional)? [s/N] " install_claude_desktop
   case "$install_claude_desktop" in
     s|S|si|SI|sí|Sí)
