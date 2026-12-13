@@ -38,8 +38,8 @@ jobs:
           unzip -q DESEMBARC_OS_2_Linux_Port_Kit.zip -d /tmp/desembarc-port
           cp -a /tmp/desembarc-port/DESEMBARC_OS_2_Linux_Port_Kit/engine config/includes.chroot/opt/desembarc/engine
           cp -a /tmp/desembarc-port/DESEMBARC_OS_2_Linux_Port_Kit/modeler config/includes.chroot/opt/desembarc/modeler
-          chmod +x config/includes.chroot/opt/desembarc/engine/{install,launch}.sh
-          chmod +x config/includes.chroot/opt/desembarc/modeler/{install,launch}.sh
+          chmod +x config/includes.chroot/opt/desembarc/engine/install.sh config/includes.chroot/opt/desembarc/engine/launch.sh
+          chmod +x config/includes.chroot/opt/desembarc/modeler/install.sh config/includes.chroot/opt/desembarc/modeler/launch.sh
           (cd config/includes.chroot/opt/desembarc/engine && npm install --omit=dev --no-audit --no-fund)
           (cd config/includes.chroot/opt/desembarc/modeler && npm install --omit=dev --no-audit --no-fund)
           test -x config/includes.chroot/opt/desembarc/engine/node_modules/.bin/electron
