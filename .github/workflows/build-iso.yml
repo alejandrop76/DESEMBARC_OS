@@ -113,6 +113,7 @@ jobs:
           cp config/includes.chroot/usr/share/applications/desembarc-ai-tools.desktop config/includes.chroot/etc/skel/Desktop/
           chmod +x config/includes.chroot/etc/skel/Desktop/desembarc-ai-tools.desktop
           test -s config/includes.chroot/opt/desembarc/ai-tools/install-ai-tools.sh
+          bash -n config/includes.chroot/opt/desembarc/ai-tools/install-ai-tools.sh
           cat > config/includes.chroot/etc/skel/Desktop/LEEME-DESEMBARC.txt <<'EOF'
           DESEMBARC OS 2.0 WORKSTATION
           DESEMBARC GAMES
