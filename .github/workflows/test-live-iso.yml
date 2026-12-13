@@ -1,6 +1,11 @@
 name: Test DESEMBARC OS Live ISO in QEMU
 
 on:
+  push:
+    branches:
+      - release/2.0-workstation
+    paths:
+      - .github/workflows/test-live-iso.yml
   workflow_run:
     workflows:
       - Build DESEMBARC OS 2.0 Workstation ISO
@@ -14,7 +19,7 @@ on:
       source_run_id:
         description: "Successful build run ID containing the workstation ISO artifact"
         required: true
-        default: "49056929558"
+        default: "49071983680"
         type: string
 
 permissions:
@@ -33,8 +38,10 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_run" ]; then
             echo "run_id=${{ github.event.workflow_run.id }}" >> "$GITHUB_OUTPUT"
-          else
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "run_id=${{ inputs.source_run_id }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_id=49071983680" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Download ISO artifact from selected build
@@ -85,13 +92,13 @@ jobs:
           s.connect(path)
           f = s.makefile("rwb", buffering=0)
           greeting = json.loads(f.readline())
-          f.write(b'{"execute":"qmp_capabilities"}\r\n')
+          f.write(b'{"execute":"qmp_capabilities"}\\r\\n')
           f.readline()
           def command(name, arguments=None, command_id=1):
               payload = {"execute": name, "id": command_id}
               if arguments is not None:
                   payload["arguments"] = arguments
-              f.write((json.dumps(payload) + "\r\n").encode())
+              f.write((json.dumps(payload) + "\\r\\n").encode())
               while True:
                   response = json.loads(f.readline())
                   if response.get("id") == command_id:
