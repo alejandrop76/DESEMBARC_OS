@@ -1,6 +1,7 @@
 live-boot
 live-config
 live-config-systemd
+debian-installer-launcher
 systemd-sysv
 task-xfce-desktop
 xfce4
