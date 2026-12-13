@@ -94,60 +94,133 @@ static void bar(int x,int y,int w,int value,uint32_t color) {
     rect(x,y,w,5,PANEL2); rect(x,y,w*value/100,5,color);
 }
 
+static void gradient(int x,int y,int w,int h,uint32_t top,uint32_t bottom) {
+    for(int yy=0;yy<h;yy++) {
+        int r1=(top>>16)&255,g1=(top>>8)&255,b1=top&255;
+        int r2=(bottom>>16)&255,g2=(bottom>>8)&255,b2=bottom&255;
+        int rr=r1+(r2-r1)*yy/(h?h:1);
+        int gg=g1+(g2-g1)*yy/(h?h:1);
+        int bb=b1+(b2-b1)*yy/(h?h:1);
+        hline(x,y+yy,w,((uint32_t)rr<<16)|((uint32_t)gg<<8)|(uint32_t)bb);
+    }
+}
+static void dot(int cx,int cy,int r,uint32_t color) {
+    for(int yy=-r;yy<=r;yy++) for(int xx=-r;xx<=r;xx++)
+        if(xx*xx+yy*yy<=r*r) pixel(cx+xx,cy+yy,color);
+}
+static void outline_panel(int x,int y,int w,int h,uint32_t accent) {
+    rect(x,y,w,h,0x0C1928);
+    hline(x,y,w,0x20384C); vline(x,y,h,0x20384C);
+    hline(x,y+h-1,w,0x20384C); vline(x+w-1,y,h,0x20384C);
+    rect(x,y,3,h,accent);
+}
+static void mini_chart(int x,int y,int w,int h,uint32_t color,int seed) {
+    int prev=y+h/2;
+    for(int i=1;i<w;i++) {
+        int wave=((i*17+seed*13)%31)-15;
+        int next=y+h/2+wave*h/40;
+        int lo=prev<next?prev:next, hi=prev>next?prev:next;
+        vline(x+i,lo,hi-lo+1,color);
+        prev=next;
+    }
+}
 static void draw_dashboard(void) {
     int w=(int)fb_width, h=(int)fb_height;
-    rect(0,0,w,h,BG);
-    for(int x=0;x<w;x+=32) vline(x,0,h,0x0B1725);
-    for(int y=0;y<h;y+=32) hline(0,y,w,0x0B1725);
+    rect(0,0,w,h,0x070D16);
+    gradient(0,0,w,190,0x10243A,0x070D16);
+    for(int gx=0;gx<w;gx+=40) vline(gx,0,h,0x0A1521);
+    for(int gy=0;gy<h;gy+=40) hline(0,gy,w,0x0A1521);
 
-    rect(0,0,w,54,0x0A1422); hline(0,53,w,CYAN);
-    text(28,18,"DESEMBARC OS",WHITE,2);
-    text(w-250,21,"CORE ONLINE",GREEN,1);
-    circle(w-267,24,4,GREEN);
+    /* Top command bar */
+    rect(0,0,w,62,0x091522);
+    hline(0,61,w,0x24445A);
+    rect(24,16,30,30,0x123A50);
+    circle(39,31,10,CYAN); dot(39,31,3,WHITE);
+    text(68,18,"DESEMBARC",WHITE,2);
+    text(68,42,"OS  /  PERSONAL COMPUTING",MUTED,1);
+    text(w-292,25,"SYSTEM ONLINE",GREEN,1);
+    dot(w-310,30,4,GREEN);
+    vline(w-180,15,32,0x294052);
+    text(w-160,25,"BUILD 0.3",CYAN,1);
 
-    panel(24,76,220,h-100);
-    text(44,100,"SYSTEM",CYAN,1);
-    text(44,140,"OVERVIEW",WHITE,1);
-    text(44,190,"KERNEL",MUTED,1);
-    text(44,212,"ACTIVE",GREEN,1);
-    text(44,258,"MEMORY",MUTED,1);
-    bar(44,278,170,68,BLUE);
-    text(44,316,"CPU LOAD",MUTED,1);
-    bar(44,336,170,23,CYAN);
-    text(44,374,"NETWORK",MUTED,1);
-    text(44,396,"STANDBY",GREEN,1);
-    hline(44,438,170,PANEL2);
-    text(44,462,"BUILD 0.2",CYAN,1);
-    text(44,486,"GRAPHICS MODE",MUTED,1);
+    /* Navigation rail */
+    rect(0,62,196,h-62,0x091522);
+    vline(195,62,h-62,0x20384C);
+    text(24,91,"WORKSPACE",MUTED,1);
+    rect(12,116,170,38,0x123149);
+    rect(12,116,3,38,CYAN);
+    text(30,130,"OVERVIEW",WHITE,1);
+    text(30,184,"APPLICATIONS",MUTED,1);
+    text(30,226,"FILES",MUTED,1);
+    text(30,268,"DEVICES",MUTED,1);
+    text(30,310,"SETTINGS",MUTED,1);
+    hline(22,366,150,0x20384C);
+    text(24,390,"SYSTEM",MUTED,1);
+    dot(29,425,4,GREEN); text(44,420,"KERNEL READY",GREEN,1);
+    dot(29,457,4,CYAN); text(44,452,"DISPLAY READY",CYAN,1);
+    rect(18,h-86,160,60,0x10263A);
+    text(30,h-69,"DESEMBARC OS",WHITE,1);
+    text(30,h-48,"PREVIEW EDITION",MUTED,1);
 
-    panel(264,76,w-288,112);
-    text(290,100,"WELCOME TO YOUR DIGITAL ARMOR",CYAN,1);
-    text(290,130,"DESEMBARC OS",WHITE,3);
-    text(292,166,"INDEPENDENT SYSTEM  /  FUTURE INTERFACE",MUTED,1);
+    /* Main workspace */
+    int x=220, content=w-244;
+    text(x,88,"GOOD DAY, OPERATOR",MUTED,1);
+    text(x,116,"YOUR SYSTEM AT A GLANCE",WHITE,2);
+    text(x,154,"A CLEANER, FASTER SPACE TO GET THINGS DONE.",MUTED,1);
 
-    int mainw=w-288;
-    int left=264, top=208;
-    int cardw=(mainw-32)/2;
-    panel(left,top,cardw,220);
-    text(left+24,top+24,"POWER SYSTEMS",CYAN,1);
-    circle(left+cardw/2,top+128, 60, CYAN);
-    text(left+24,top+184,"NOMINAL",GREEN,1);
+    int gap=14, card=(content-2*gap)/3, y=184;
+    outline_panel(x,y,card,112,CYAN);
+    text(x+18,y+18,"PROCESSOR",MUTED,1);
+    text(x+18,y+44,"23",WHITE,3);
+    text(x+62,y+56,"PERCENT",CYAN,1);
+    bar(x+18,y+84,card-36,23,CYAN);
+    mini_chart(x+card-92,y+24,70,42,CYAN,2);
 
-    panel(left+cardw+16,top,cardw,220);
-    text(left+cardw+40,top+24,"SENSOR ARRAY",CYAN,1);
-    int cx=left+cardw+16+cardw/2, cy=top+125;
-    circle(cx,cy,70,0x1B4963); circle(cx,cy,48,BLUE); circle(cx,cy,25,CYAN);
-    hline(cx-82,cy,164,0x1B4963); vline(cx,cy-82,164,0x1B4963);
-    rect(cx-3,cy-3,6,6,GREEN);
-    text(left+cardw+40,top+184,"SCANNING",GREEN,1);
+    outline_panel(x+card+gap,y,card,112,BLUE);
+    text(x+card+gap+18,y+18,"MEMORY",MUTED,1);
+    text(x+card+gap+18,y+44,"68",WHITE,3);
+    text(x+card+gap+62,y+56,"PERCENT",BLUE,1);
+    bar(x+card+gap+18,y+84,card-36,68,BLUE);
+    mini_chart(x+card+gap+card-92,y+24,70,42,BLUE,5);
 
-    panel(left,top+236,mainw, h-(top+236)-24);
-    text(left+24,top+260,"SYSTEM STATUS",CYAN,1);
-    text(left+24,top+298,"BOOT SEQUENCE COMPLETE",GREEN,1);
-    text(left+24,top+326,"GRAPHICAL FRAMEBUFFER READY",WHITE,1);
-    text(left+24,top+354,"WELCOME, OPERATOR",MUTED,1);
-    rect(w-180,h-62,130,24,0x12334A);
-    text(w-166,h-54,"ALL SYSTEMS OK",GREEN,1);
+    outline_panel(x+2*(card+gap),y,card,112,GREEN);
+    text(x+2*(card+gap)+18,y+18,"SYSTEM HEALTH",MUTED,1);
+    text(x+2*(card+gap)+18,y+44,"GOOD",WHITE,2);
+    text(x+2*(card+gap)+18,y+78,"ALL CORE SERVICES READY",GREEN,1);
+    dot(x+card*3-18,y+34,8,GREEN);
+
+    /* Main feature panel */
+    int py=312, ph=254, leftw=(content*58)/100, rightx=x+leftw+gap, rightw=content-leftw-gap;
+    outline_panel(x,py,leftw,ph,CYAN);
+    text(x+22,py+20,"SYSTEM ACTIVITY",WHITE,1);
+    text(x+22,py+48,"LIVE PERFORMANCE",MUTED,1);
+    hline(x+22,py+78,leftw-44,0x20384C);
+    int chartx=x+26, charty=py+105, chartw=leftw-52, charth=112;
+    for(int i=0;i<4;i++) hline(chartx,charty+i*36,chartw,0x1B2F40);
+    mini_chart(chartx,charty+4,chartw,charth-8,CYAN,7);
+    text(x+22,py+218,"ACTIVITY DATA IS A PREVIEW",MUTED,1);
+
+    outline_panel(rightx,py,rightw,ph,BLUE);
+    text(rightx+20,py+20,"QUICK ACCESS",WHITE,1);
+    int tilew=(rightw-54)/2;
+    rect(rightx+18,py+58,tilew,70,0x10283A);
+    rect(rightx+18,py+58,3,70,CYAN);
+    text(rightx+32,py+76,"FILES",WHITE,1);
+    text(rightx+32,py+100,"COMING SOON",MUTED,1);
+    rect(rightx+30+tilew,py+58,tilew,70,0x10283A);
+    rect(rightx+30+tilew,py+58,3,70,BLUE);
+    text(rightx+44+tilew,py+76,"APPS",WHITE,1);
+    text(rightx+44+tilew,py+100,"COMING SOON",MUTED,1);
+    rect(rightx+18,py+140,rightw-36,82,0x10283A);
+    text(rightx+32,py+156,"THE NEXT GENERATION STARTS HERE",CYAN,1);
+    text(rightx+32,py+184,"INDEPENDENT. OPEN. YOURS.",WHITE,1);
+
+    /* Bottom status strip */
+    outline_panel(x,584,content,h-608,GREEN);
+    text(x+20,606,"READY FOR THE NEXT STEP",GREEN,1);
+    text(x+20,632,"CORE INITIALIZED  /  GRAPHICS ENABLED  /  SESSION ACTIVE",MUTED,1);
+    rect(w-174,h-55,142,24,0x123149);
+    text(w-160,h-47,"SYSTEM READY",GREEN,1);
 }
 
 static void fallback_text(void) {
