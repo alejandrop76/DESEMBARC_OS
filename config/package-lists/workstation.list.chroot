@@ -63,7 +63,7 @@ thunderbird
 adb
 fastboot
 android-sdk-platform-tools-common
-libSDL2-dev
+libsdl2-dev
 libsdl2-image-dev
 libsdl2-mixer-dev
 libsdl2-ttf-dev
