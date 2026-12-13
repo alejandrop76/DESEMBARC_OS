@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+lb config noauto \
+  --mode debian \
+  --distribution bookworm \
+  --architectures amd64 \
+  --archive-areas "main contrib non-free non-free-firmware" \
+  --binary-images iso-hybrid \
+  --debian-installer live \
+  --bootloaders "grub-efi" \
+  --linux-flavours amd64 \
+  --iso-application "DESEMBARC OS" \
+  --iso-publisher "DESEMBARC Project" \
+  --iso-volume "DESEMBARC_OS" \
+  --apt-recommends true \
+  --memtest none \
+  "${@}"
